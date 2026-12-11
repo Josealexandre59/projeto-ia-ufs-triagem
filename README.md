@@ -13,11 +13,11 @@ A pasta `interface/` tem uma interface web para o classificador, com quatro tela
 - **Desempenho do modelo**: métricas, matriz de confusão, validação cruzada e análise dos erros.
 - **Sobre o projeto**: fluxo do sistema, limitações e equipe.
 
-O modelo roda no próprio navegador, com os mesmos parâmetros treinados pelo notebook, e dá as mesmas probabilidades do scikit-learn. Para usar sem internet, abra `interface/index.html` com dois cliques. Se você mudar o CSV, atualize a interface com `python interface/gerar_dados.py`. Detalhes em [`interface/README.md`](interface/README.md).
+O modelo roda no próprio navegador, com os mesmos parâmetros treinados pelo notebook, e dá as mesmas probabilidades do scikit-learn. Para usar sem internet, abra `interface/index.html` com dois cliques. Se você mudar o CSV, atualize a interface com `python interface/gerar_dados.py`. 
 
 É um protótipo acadêmico: o visual se inspira no portal da Prefeitura de Aracaju, mas não é um canal oficial.
 
-[IA ultilazada pra desenvolvimento: Claude; Prompt: "crie uma interface UI/UX para esse projeto com o site da prefeitura de aracaju como referência somente de design (https://www.aracaju.se.gov.br/). segue documento descritivo do projeto e codigos disponíveis na pasta"]
+[IA utilazada pra desenvolvimento: Claude; Prompt: "crie uma interface UI/UX para esse projeto com o site da prefeitura de aracaju como referência somente de design (https://www.aracaju.se.gov.br/). segue documento descritivo do projeto e codigos disponíveis na pasta"]
 
 ## Banco revisado
 

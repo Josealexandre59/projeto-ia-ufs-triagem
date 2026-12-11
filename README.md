@@ -2,6 +2,23 @@
 
 O notebook `analise_dados.ipynb` lê `chamados_municipais.csv` e treina o classificador do projeto: `CountVectorizer` (com limpeza do texto) e `MultinomialNB` (Naive Bayes). O sorteio de treino/teste é fixo (`random_state=42`), então os resultados se repetem a cada execução.
 
+## Interface web
+
+**Acesse online:** https://claude.ai/artifact/Vt49cf3PYmcDmavDkLizjB
+
+A pasta `interface/` tem uma interface web para o classificador, com quatro telas:
+
+- **Registrar chamado**: a secretaria sugerida aparece enquanto você digita, com a probabilidade de cada uma e as palavras que pesaram na decisão.
+- **Painel de triagem**: visão do atendente. Chamados com confiança abaixo do limiar vão para revisão humana.
+- **Desempenho do modelo**: métricas, matriz de confusão, validação cruzada e análise dos erros.
+- **Sobre o projeto**: fluxo do sistema, limitações e equipe.
+
+O modelo roda no próprio navegador, com os mesmos parâmetros treinados pelo notebook, e dá as mesmas probabilidades do scikit-learn. Para usar sem internet, abra `interface/index.html` com dois cliques. Se você mudar o CSV, atualize a interface com `python interface/gerar_dados.py`. Detalhes em [`interface/README.md`](interface/README.md).
+
+É um protótipo acadêmico: o visual se inspira no portal da Prefeitura de Aracaju, mas não é um canal oficial.
+
+[IA ultilazada pra desenvolvimento: Claude; Prompt: "crie uma interface UI/UX para esse projeto com o site da prefeitura de aracaju como referência somente de design (https://www.aracaju.se.gov.br/). segue documento descritivo do projeto e codigos disponíveis na pasta"]
+
 ## Banco revisado
 
 São 600 reclamações distintas, com 150 exemplos em cada categoria:

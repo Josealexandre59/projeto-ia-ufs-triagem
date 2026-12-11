@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Triagem de Demandas Urbanas · Aracaju/SE</title>
+  <meta name="claude:search" content="Protótipo acadêmico de triagem de chamados municipais: o cidadão descreve um problema urbano e um classificador Naive Bayes sugere, em tempo real, a secretaria responsável. Inclui painel de atendente com revisão humana, métricas do modelo (matriz de confusão, validação cruzada) e página sobre o projeto. Visual de portal de serviços públicos, com faixa em gradiente, cartões e painel laranja.">
+  <meta name="description" content="Protótipo acadêmico (UFS) de triagem automática de chamados municipais com Naive Bayes.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- Ícones -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-luz" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z"/></symbol>
+      <symbol id="i-obras" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 20l3.5-14h3L17 20M8.6 14h6.8M9.6 10h4.8"/></symbol>
+      <symbol id="i-saneamento" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11Z M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></symbol>
+      <symbol id="i-transito" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 2h6a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM12 22v-3"/><circle cx="12" cy="6.5" r="1.6" fill="currentColor"/><circle cx="12" cy="10.5" r="1.6" fill="currentColor"/><circle cx="12" cy="14.5" r="1.6" fill="currentColor"/></symbol>
+      <symbol id="i-alerta" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 9v4M12 17h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+      <symbol id="i-ok" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-pessoa" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z"/></symbol>
+      <symbol id="i-seta" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-fechar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-contraste" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></symbol>
+      <symbol id="i-lua" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+      <symbol id="i-acess" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 8.5l7 1.5 7-1.5M12 10v4.5M12 14.5 9 21M12 14.5l3 6.5"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.3-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Faixa superior: identidade em gradiente + acessibilidade -->
+  <div class="faixa-topo">
+    <div class="container faixa-topo__conteudo">
+      <span class="faixa-topo__selo">Protótipo acadêmico · UFS · COMP0506</span>
+      <div class="acess" role="group" aria-label="Opções de acessibilidade">
+        <button type="button" class="acess__btn" id="btn-contraste" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#i-contraste"/></svg><span>Alto contraste</span>
+        </button>
+        <button type="button" class="acess__btn acess__btn--txt" id="btn-fonte-menos" aria-label="Diminuir tamanho do texto">A−</button>
+        <button type="button" class="acess__btn acess__btn--txt" id="btn-fonte-mais" aria-label="Aumentar tamanho do texto">A+</button>
+        <button type="button" class="acess__btn" id="btn-tema" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#i-lua"/></svg><span id="rotulo-tema">Claro</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <header class="cabecalho">
+    <div class="container cabecalho__conteudo">
+      <a class="marca" href="#inicio" aria-label="Triagem Urbana, página inicial">
+        <span class="marca__simbolo" aria-hidden="true">
+          <i style="--c:var(--cat-0)"></i><i style="--c:var(--cat-1)"></i><i style="--c:var(--cat-2)"></i><i style="--c:var(--cat-3)"></i>
+        </span>
+        <span class="marca__texto">
+          <small>Demandas urbanas</small>
+          <strong>Triagem<b>Aju</b></strong>
+          <em>Aracaju · Sergipe</em>
+        </span>
+      </a>
+      <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav-principal" aria-label="Abrir menu">
+        <svg aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+      <nav class="nav" id="nav-principal" aria-label="Principal">
+        <a href="#inicio" data-rota="inicio">Registrar chamado</a>
+        <a href="#painel" data-rota="painel">Painel de triagem <span class="nav__badge" id="badge-revisao" hidden></span></a>
+        <a href="#desempenho" data-rota="desempenho">Desempenho do modelo</a>
+        <a href="#sobre" data-rota="sobre">Sobre o projeto</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+
+    <!-- ============ REGISTRAR CHAMADO ============ -->
+    <section class="pagina" data-pagina="inicio" aria-labelledby="t-inicio">
+      <div class="container">
+        <div class="hero">
+          <div class="hero__texto">
+            <p class="sobretitulo">Atendimento ao cidadão</p>
+            <h1 id="t-inicio">Descreva o problema da sua rua.<br><span>A gente encaminha para a secretaria certa.</span></h1>
+            <p class="hero__sub">Escreva do seu jeito. Um classificador <strong>Naive Bayes</strong> lê a reclamação e sugere, em tempo real, qual secretaria deve atendê-la.</p>
+          </div>
+          <ul class="hero__numeros" aria-label="Números do modelo">
+            <li><strong id="h-acc">—</strong><span>de acerto no teste</span></li>
+            <li><strong>600</strong><span>reclamações no treino e teste</span></li>
+            <li><strong>4</strong><span>secretarias de destino</span></li>
+          </ul>
+        </div>
+
+        <div class="grade-inicio">
+          <!-- Formulário -->
+          <form class="cartao formulario" id="form-chamado" novalidate>
+            <div class="cartao__cabeca">
+              <h2>Novo chamado</h2>
+              <span class="passos" aria-hidden="true"><b>1</b> Descreva <b>2</b> Confira <b>3</b> Envie</span>
+            </div>
+
+            <label class="campo">
+              <span class="campo__rotulo">O que está acontecendo? <abbr title="obrigatório">*</abbr></span>
+              <textarea id="texto-chamado" rows="5" maxlength="500" required
+                placeholder="Ex.: A lâmpada do poste da minha rua está piscando faz três dias"></textarea>
+              <span class="campo__ajuda"><span id="contador">0</span>/500 · A classificação aparece enquanto você digita.</span>
+            </label>
+
+            <div class="exemplos" aria-label="Exemplos de reclamação">
+              <span>Experimente:</span>
+              <div class="exemplos__lista" id="exemplos"></div>
+            </div>
+
+            <div class="campos-linha">
+              <label class="campo">
+                <span class="campo__rotulo">Bairro</span>
+                <select id="bairro"><option value="">Selecione…</option></select>
+              </label>
+              <label class="campo">
+                <span class="campo__rotulo">Ponto de referência <small>(opcional)</small></span>
+                <input id="referencia" type="text" maxlength="120" placeholder="Ex.: em frente à praça">
+              </label>
+            </div>
+
+            <p class="aviso-privacidade">Não escreva nome, CPF ou telefone. Neste protótipo os chamados ficam salvos só no seu navegador.</p>
+
+            <div class="formulario__acoes">
+              <button type="button" class="btn btn--fantasma" id="btn-limpar">Limpar</button>
+              <button type="submit" class="btn btn--primario" id="btn-enviar" disabled>
+                Registrar chamado <svg aria-hidden="true"><use href="#i-seta"/></svg>
+              </button>
+            </div>
+          </form>
+
+          <!-- Resultado em tempo real -->
+          <aside class="cartao resultado" id="resultado" aria-live="polite" aria-labelledby="t-resultado">
+            <h2 id="t-resultado" class="visualmente-oculto">Sugestão de encaminhamento</h2>
+            <div class="resultado__vazio" id="resultado-vazio">
+              <div class="resultado__icones" aria-hidden="true">
+                <span style="--c:var(--cat-0)"><svg><use href="#i-luz"/></svg></span>
+                <span style="--c:var(--cat-1)"><svg><use href="#i-obras"/></svg></span>
+                <span style="--c:var(--cat-2)"><svg><use href="#i-saneamento"/></svg></span>
+                <span style="--c:var(--cat-3)"><svg><use href="#i-transito"/></svg></span>
+              </div>
+              <p><strong>Aguardando sua descrição</strong></p>
+              <p>Comece a escrever e veja para qual secretaria o chamado seria encaminhado.</p>
+            </div>
+            <div class="resultado__cheio" id="resultado-cheio" hidden></div>
+          </aside>
+        </div>
+
+        <!-- Secretarias (estilo "Serviços em destaque") -->
+        <section class="destaque" aria-labelledby="t-secretarias">
+          <div class="destaque__titulo">
+            <h2 id="t-secretarias">Secretarias<br><strong>de destino</strong></h2>
+            <p>O modelo escolhe entre estas quatro categorias, definidas pela equipe.</p>
+          </div>
+          <div class="destaque__lista" id="lista-secretarias"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ PAINEL DE TRIAGEM ============ -->
+    <section class="pagina" data-pagina="painel" aria-labelledby="t-painel" hidden>
+      <div class="container">
+        <div class="titulo-pagina">
+          <div>
+            <p class="sobretitulo">Visão do atendente</p>
+            <h1 id="t-painel">Painel de triagem</h1>
+            <p>Chamados recebidos e a secretaria sugerida pelo modelo. Abaixo do limiar de confiança, o chamado vai para <strong>revisão humana</strong>.</p>
+          </div>
+          <div class="limiar cartao">
+            <label for="limiar">Limiar de revisão humana: <strong id="limiar-valor">60%</strong></label>
+            <input type="range" id="limiar" min="30" max="95" step="5" value="60">
+            <small>Confiança abaixo disso exige confirmação de um atendente.</small>
+          </div>
+        </div>
+
+        <div class="kpis" id="kpis-painel"></div>
+
+        <div class="cartao">
+          <div class="filtros" role="toolbar" aria-label="Filtros do painel">
+            <div class="abas" id="filtro-secretaria" role="tablist" aria-label="Filtrar por secretaria"></div>
+            <div class="filtros__direita">
+              <label class="chk"><input type="checkbox" id="filtro-revisao"> Só pendentes de revisão</label>
+              <input type="search" id="busca" placeholder="Buscar no texto ou protocolo" aria-label="Buscar chamados">
+            </div>
+          </div>
+          <div id="lista-chamados" class="lista-chamados"></div>
+          <div class="painel__rodape">
+            <span id="contagem-lista"></span>
+            <button type="button" class="btn btn--fantasma btn--pequeno" id="btn-resetar">Restaurar chamados de exemplo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DESEMPENHO ============ -->
+    <section class="pagina" data-pagina="desempenho" aria-labelledby="t-desempenho" hidden>
+      <div class="container">
+        <div class="titulo-pagina">
+          <div>
+            <p class="sobretitulo">Avaliação · Check-in 3</p>
+            <h1 id="t-desempenho">Desempenho do modelo</h1>
+            <p>Resultados no conjunto de teste isolado (120 chamados, 20% estratificado, <code>random_state=42</code>), sem nenhuma frase repetida do treino.</p>
+          </div>
+        </div>
+
+        <div class="kpis" id="kpis-modelo"></div>
+
+        <div class="grade-2">
+          <section class="cartao" aria-labelledby="t-classe">
+            <h2 id="t-classe" class="cartao__titulo">Desempenho por secretaria</h2>
+            <p class="cartao__sub">F1-Score por categoria · eixo de 0,5 a 1,0</p>
+            <div id="grafico-f1" class="grafico-barras"></div>
+            <details class="tabela-detalhe">
+              <summary>Ver tabela completa</summary>
+              <div id="tabela-classes"></div>
+            </details>
+          </section>
+
+          <section class="cartao" aria-labelledby="t-matriz">
+            <h2 id="t-matriz" class="cartao__titulo">Matriz de confusão</h2>
+            <p class="cartao__sub">Linhas: categoria real · Colunas: prevista. A diagonal são os acertos.</p>
+            <div id="matriz" class="matriz"></div>
+          </section>
+        </div>
+
+        <div class="grade-2">
+          <section class="cartao" aria-labelledby="t-cv">
+            <h2 id="t-cv" class="cartao__titulo">Validação cruzada (5 partições)</h2>
+            <p class="cartao__sub">Acurácia em cada rodada. A linha tracejada é a média.</p>
+            <div id="grafico-cv" class="grafico-cv"></div>
+          </section>
+
+          <section class="cartao" aria-labelledby="t-ext">
+            <h2 id="t-ext" class="cartao__titulo">Frases fora do dataset</h2>
+            <p class="cartao__sub">12 frases escritas pela equipe no tom de um cidadão real.</p>
+            <ul id="lista-externas" class="lista-externas"></ul>
+          </section>
+        </div>
+
+        <section class="cartao" aria-labelledby="t-erros">
+          <h2 id="t-erros" class="cartao__titulo">Análise dos erros</h2>
+          <p class="cartao__sub">Os chamados de teste que o modelo encaminhou à secretaria errada.</p>
+          <div class="padroes">
+            <div><strong>Negação</strong><p>"O asfalto está bom, o que falta é a faixa": o modelo conta "asfalto" e ignora o sentido.</p></div>
+            <div><strong>Vocabulário compartilhado</strong><p>"semáforo", "luz", "faixa", "parada" aparecem em mais de uma secretaria.</p></div>
+            <div><strong>Termos raros</strong><p>Palavras técnicas e gírias aparecem pouco no treino e dão pouca evidência.</p></div>
+          </div>
+          <div id="lista-erros" class="lista-erros"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ SOBRE ============ -->
+    <section class="pagina" data-pagina="sobre" aria-labelledby="t-sobre" hidden>
+      <div class="container">
+        <div class="titulo-pagina">
+          <div>
+            <p class="sobretitulo">Fundamentos da Inteligência Artificial · UFS 2026.2</p>
+            <h1 id="t-sobre">Sobre o projeto</h1>
+            <p>Triagem automática de demandas urbanas: um classificador Naive Bayes para o encaminhamento de chamados municipais em Aracaju/SE.</p>
+          </div>
+        </div>
+
+        <section class="cartao" aria-labelledby="t-fluxo">
+          <h2 id="t-fluxo" class="cartao__titulo">Como funciona</h2>
+          <ol class="fluxo">
+            <li><span>1</span><strong>Dataset sintético</strong><small>600 chamados<br>150 por categoria</small></li>
+            <li><span>2</span><strong>Pré-processamento</strong><small>minúsculas · pontuação<br>stopwords</small></li>
+            <li><span>3</span><strong>Vetorização</strong><small>CountVectorizer<br>bag of words</small></li>
+            <li><span>4</span><strong>Classificador</strong><small>Multinomial<br>Naive Bayes</small></li>
+            <li><span>5</span><strong>Secretaria prevista</strong><small>4 classes<br>+ probabilidade</small></li>
+          </ol>
+          <p class="fluxo__nota">Divisão estratificada 80/20 (treino/teste) + validação cruzada com 5 partições.</p>
+          <div class="formula">
+            <span>P(c | d) ∝ P(c) · ∏ P(t<sub>i</sub> | c)</span>
+            <small>A probabilidade de um chamado <em>d</em> pertencer à secretaria <em>c</em> é proporcional à frequência da secretaria vezes a chance de cada palavra aparecer nela, supondo palavras independentes (por isso "ingênuo").</small>
+          </div>
+        </section>
+
+        <div class="grade-2">
+          <section class="cartao" aria-labelledby="t-lim">
+            <h2 id="t-lim" class="cartao__titulo">Limitações declaradas</h2>
+            <ul class="lista-icone">
+              <li><svg aria-hidden="true"><use href="#i-alerta"/></svg><div><strong>Dados sintéticos.</strong> As 600 reclamações foram redigidas pela equipe; o desempenho com chamados reais é desconhecido.</div></li>
+              <li><svg aria-hidden="true"><use href="#i-alerta"/></svg><div><strong>Distribuição equilibrada.</strong> 150 exemplos por categoria não refletem a frequência real dos chamados.</div></li>
+              <li><svg aria-hidden="true"><use href="#i-alerta"/></svg><div><strong>Sem ordem nem negação.</strong> Limitação estrutural do bag of words com Naive Bayes.</div></li>
+              <li><svg aria-hidden="true"><use href="#i-alerta"/></svg><div><strong>Baixa confiança em parte dos casos.</strong> Por isso a interface sinaliza quando a sugestão precisa de revisão humana.</div></li>
+            </ul>
+          </section>
+          <section class="cartao" aria-labelledby="t-fut">
+            <h2 id="t-fut" class="cartao__titulo">Trabalhos futuros</h2>
+            <ol class="lista-num">
+              <li>Ampliar o dataset (abastecimento de água, sinalização) e incluir chamados reais anonimizados.</li>
+              <li>Comparar TF-IDF e SVM linear na mesma divisão de teste.</li>
+              <li>Avaliar modelos que consideram a ordem das palavras (LSTM, embeddings em português).</li>
+              <li>Revisão humana abaixo de um limiar de confiança — já simulada no <a href="#painel">Painel de triagem</a>.</li>
+            </ol>
+          </section>
+        </div>
+
+        <section class="cartao" aria-labelledby="t-equipe">
+          <h2 id="t-equipe" class="cartao__titulo">Equipe</h2>
+          <ul class="equipe">
+            <li><svg aria-hidden="true"><use href="#i-pessoa"/></svg><div><strong>José Alexandre Gonçalves Dantas</strong><small>Repositório, ambiente e README</small></div></li>
+            <li><svg aria-hidden="true"><use href="#i-pessoa"/></svg><div><strong>Elvis Souza Alves</strong><small>Conjunto externo de teste e artigo</small></div></li>
+            <li><svg aria-hidden="true"><use href="#i-pessoa"/></svg><div><strong>Rikelme Guimarães dos Santos</strong><small>Pré-processamento e pipeline</small></div></li>
+            <li><svg aria-hidden="true"><use href="#i-pessoa"/></svg><div><strong>Luís Gustavo de Jesus Silva</strong><small>Protocolo de avaliação e análise de erros</small></div></li>
+            <li><svg aria-hidden="true"><use href="#i-pessoa"/></svg><div><strong>Esdras Marques Silva Gois</strong><small>Redação e reformulação do dataset</small></div></li>
+          </ul>
+          <p class="equipe__prof">Orientação: Prof. Victor Araújo · Departamento de Computação (DCOMP) – UFS</p>
+          <a class="btn btn--secundario" href="https://github.com/Josealexandre59/projeto-ia-ufs-triagem" target="_blank" rel="noopener">
+            <svg aria-hidden="true"><use href="#i-github"/></svg> Ver repositório no GitHub
+          </a>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container rodape__grade">
+      <div>
+        <p class="rodape__marca">Triagem<b>Aju</b></p>
+        <p>Classificador Naive Bayes para encaminhamento de chamados municipais.</p>
+      </div>
+      <div>
+        <h3>Navegação</h3>
+        <ul>
+          <li><a href="#inicio">Registrar chamado</a></li>
+          <li><a href="#painel">Painel de triagem</a></li>
+          <li><a href="#desempenho">Desempenho do modelo</a></li>
+          <li><a href="#sobre">Sobre o projeto</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Projeto acadêmico</h3>
+        <p>Fundamentos da Inteligência Artificial (COMP0506)<br>DCOMP · Universidade Federal de Sergipe</p>
+        <a class="rodape__botao" href="https://github.com/Josealexandre59/projeto-ia-ufs-triagem" target="_blank" rel="noopener">Repositório no GitHub</a>
+      </div>
+    </div>
+    <div class="rodape__base">
+      <div class="container">
+        <strong>Protótipo acadêmico. Não é um canal oficial da Prefeitura de Aracaju.</strong>
+        <span>Dados sintéticos · UFS 2026.2</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Confirmação de envio -->
+  <dialog class="modal" id="modal-protocolo" aria-labelledby="t-modal">
+    <div class="modal__selo"><svg aria-hidden="true"><use href="#i-ok"/></svg></div>
+    <h2 id="t-modal">Chamado registrado</h2>
+    <p class="modal__protocolo">Protocolo <strong id="m-protocolo"></strong></p>
+    <div id="m-detalhe"></div>
+    <div class="modal__acoes">
+      <button type="button" class="btn btn--fantasma" id="m-novo">Registrar outro</button>
+      <a class="btn btn--primario" href="#painel" id="m-painel">Ver no painel</a>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="dados_modelo.js"></script>
+  <script src="classificador.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

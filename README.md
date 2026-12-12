@@ -2,6 +2,12 @@
 
 O notebook `analise_dados.ipynb` lê `chamados_municipais.csv` e treina o classificador do projeto: `CountVectorizer` (com limpeza do texto) e `MultinomialNB` (Naive Bayes). O sorteio de treino/teste é fixo (`random_state=42`), então os resultados se repetem a cada execução.
 
+## Relatório técnico
+
+O relatório técnico-científico do projeto, elaborado conforme a ABNT NBR 10719, descreve todas as etapas do desenvolvimento, os check-points da disciplina, a metodologia e os resultados.
+
+📄 [Ler o relatório (PDF)](relatorio_tecnico.pdf)
+
 ## Interface web
 
 **Acesse online:** https://claude.ai/artifact/Vt49cf3PYmcDmavDkLizjB
@@ -16,8 +22,6 @@ A pasta `interface/` tem uma interface web para o classificador, com quatro tela
 O modelo roda no próprio navegador, com os mesmos parâmetros treinados pelo notebook, e dá as mesmas probabilidades do scikit-learn. Para usar sem internet, abra `interface/index.html` com dois cliques. Se você mudar o CSV, atualize a interface com `python interface/gerar_dados.py`. 
 
 É um protótipo acadêmico: o visual se inspira no portal da Prefeitura de Aracaju, mas não é um canal oficial.
-
-[IA utilazada pra desenvolvimento: Claude; Prompt: "crie uma interface UI/UX para esse projeto com o site da prefeitura de aracaju como referência somente de design (https://www.aracaju.se.gov.br/). segue documento descritivo do projeto e codigos disponíveis na pasta"]
 
 ## Banco revisado
 
